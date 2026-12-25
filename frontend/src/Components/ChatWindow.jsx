@@ -2,7 +2,7 @@ import { useState } from "react";
 import ChatInput from "./ChatInput";
 import Message from "./Message";
 
-export default function ChatWindow() {
+export default function ChatWindow () {
     const [question, setquestion]=useState([]);
   const suggestions = [
     "What subsidies are available?",
@@ -13,6 +13,25 @@ export default function ChatWindow() {
     setquestion([...question,e]);
   }
 
+  async()=>{
+
+    const sendmessage = await fetch("http://localhost:5000/chat",{
+      method:'POST',
+      headers:{
+        "Content-Type":"application/json",
+
+      },
+      body: JSON.stringify({
+        question
+      })
+      
+    })
+    if(!sendmessage.ok){
+      throw new Error("frontend question doesn't send to the backend")
+    }
+  }
+
+  
   return (
    
   <div className="min-h-screen bg-[#F5F4E9] flex justify-center items-center p-3 sm:p-4">
