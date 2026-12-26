@@ -2,11 +2,26 @@ import { Send, Mic } from "lucide-react";
 import { useState } from "react";
 export default function ChatInput({ issubmitted }) {
   const [chat, setchat] = useState('');
-  const handlesubmit = (e) => {
+  const handlesubmit = async(e) => {
     e.preventDefault();
     if (!chat.trim()) return
     issubmitted(chat);
     setchat('');
+      
+    const sendmessage = await fetch("http://localhost:5000/chat",{
+      method:'POST',
+      headers:{
+        "Content-Type":"application/json",
+
+      },
+      body: JSON.stringify({
+        chat
+      })
+      
+    })
+    if(!sendmessage.ok){
+      throw new Error("frontend question doesn't send to the backend")
+    }
   };
 
   return (
