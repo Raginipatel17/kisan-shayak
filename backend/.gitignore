@@ -1,2 +1,8 @@
 
 node_modules
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+database/vector_store/

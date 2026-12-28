@@ -9,9 +9,53 @@ export default function ChatWindow () {
     "मुझे सुपर सीडर की सब्सिडी कब मिलेगी?",
     "What is the application deadline?",
   ];
-  const chatdisplay=(e)=>{
-    setquestion([...question,e]);
-  }
+  
+const chatdisplay = async (text) => {
+    // Display farmer's question
+    setquestion(prev => [
+        ...prev,
+        { type: "user", message: text }
+    ]);
+
+    try {
+        const response = await fetch("http://localhost:5000/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ chat: text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to get answer");
+        }
+
+        // Display assistant's answer
+        setquestion(prev => [
+            ...prev,
+            {
+                type: "assistant",
+                message: data.answer,
+                citations: data.citations || []
+            }
+        ]);
+
+    } catch (error) {
+        console.error("Chat error:", error);
+
+        setquestion(prev => [
+            ...prev,
+            {
+                type: "assistant",
+                message: "Sorry, something went wrong. Please try again.",
+                citations: []
+            }
+        ]);
+    }
+};
+
 
 
 
@@ -107,11 +151,14 @@ export default function ChatWindow () {
           /* CHAT MESSAGES */
           <div className="flex flex-col gap-4">
 
-            {question.map((ques, key) => (
-              <div key={key} className="flex justify-end">
-                <Message message={ques} />
-              </div>
-            ))}
+          {question.map((ques, key) => (
+  <Message
+    key={key}
+    message={ques.message}
+    type={ques.type}
+    citations={ques.citations}
+  />
+))}
 
           </div>
 
