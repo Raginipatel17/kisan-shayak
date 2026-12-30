@@ -52,6 +52,8 @@ app.post("/api/chat", (req, res) => {
 
         try {
             const result = JSON.parse(output);
+            console.log("Question received:", question);
+            console.log("Python response:", output);
 
             res.json({
                 success: true,
